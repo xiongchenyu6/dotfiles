@@ -37,7 +37,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
         with:
           # 2.24 (v30) cannot update nested follows overrides; 2.35.2 (v31's
           # default) crashes on a CanonPath::push assertion evaluating a
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: flake-lock
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
         with:
           # 2.24 (v30) cannot update nested follows overrides; 2.35.2 (v31's
           # default) crashes on a CanonPath::push assertion evaluating a
