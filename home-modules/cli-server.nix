@@ -13,6 +13,7 @@ in
   home.packages = [
     inputs.xiongchenyu6.packages.${pkgs.stdenv.hostPlatform.system}.google-colab-cli
     pkgs.mosh
+    pkgs.slackdump
     messaging.wacli
     messaging.tg
   ]
