@@ -98,6 +98,7 @@ in
     "api-keys/SLACK_TEAM_ID" = { };
     "api-keys/OPENAI_API_KEY" = { };
     "api-keys/TYPESAFE_API_KEY" = { };
+    "api-keys/STITCH_API_KEY" = { };
   };
 
   # Use sops template for environment variables - much cleaner!
@@ -110,10 +111,47 @@ in
       # codex CLI 的 api-key 模式只认环境变量,不读 ~/.codex/auth.json
       OPENAI_API_KEY=${config.sops.placeholder."api-keys/OPENAI_API_KEY"}
       TYPESAFE_API_KEY=${config.sops.placeholder."api-keys/TYPESAFE_API_KEY"}
+      STITCH_API_KEY=${config.sops.placeholder."api-keys/STITCH_API_KEY"}
     '';
     path = "${config.home.homeDirectory}/.config/environment.d/50-api-keys.conf";
     mode = "600";
   };
+
+  home.activation.configureStitchMcp = lib.mkIf enableHomeSops (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      key_file="${config.sops.secrets."api-keys/STITCH_API_KEY".path}"
+      if [[ -r "$key_file" && -s "$key_file" ]]; then
+        mcp_dir="$HOME/.gemini/config"
+        mcp_config="$mcp_dir/mcp_config.json"
+        $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$mcp_dir"
+
+        stitch_key=$(${pkgs.coreutils}/bin/tr -d '\r\n' < "$key_file")
+        entry=$(${pkgs.jq}/bin/jq -n \
+          --arg key "$stitch_key" \
+          '{
+            serverUrl: "https://stitch.googleapis.com/mcp",
+            headers: {
+              "X-Goog-Api-Key": $key
+            }
+          }')
+
+        if [[ -s "$mcp_config" ]] && ${pkgs.jq}/bin/jq -e 'type == "object"' "$mcp_config" >/dev/null 2>&1; then
+          ${pkgs.jq}/bin/jq \
+            --argjson entry "$entry" \
+            '.mcpServers = ((.mcpServers // {}) + { stitch: $entry })' \
+            "$mcp_config" > "$mcp_config.tmp"
+        else
+          ${pkgs.jq}/bin/jq -n \
+            --argjson entry "$entry" \
+            '{ mcpServers: { stitch: $entry } }' \
+            > "$mcp_config.tmp"
+        fi
+
+        $DRY_RUN_CMD ${pkgs.coreutils}/bin/chmod 600 "$mcp_config.tmp"
+        $DRY_RUN_CMD ${pkgs.coreutils}/bin/mv -f "$mcp_config.tmp" "$mcp_config"
+      fi
+    ''
+  );
 
   # opencode and pi talk to the work OpenAI-compatible gateway; its URL is in
   # sops (work-openai-base-url). Pi keeps its other preferences mutable.
