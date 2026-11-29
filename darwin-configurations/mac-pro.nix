@@ -51,7 +51,6 @@
     masApps = {
       Xcode = 497799835;
       WeChat = 836500024;
-      WhatsApp = 310633997;
     };
     # Nextcloud's desktop clients (Files, Talk) are not in the App Store; the
     # casks track upstream releases. Calendar/Contacts go through the native apps.
