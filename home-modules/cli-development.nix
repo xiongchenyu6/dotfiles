@@ -64,6 +64,7 @@ in
         "openspec"
         "jscpd"
         "pi"
+        "dsh"
       ]
       # ChatGPT desktop is a brew cask on macOS; the llm-agents build there
       # fetches an upstream zip that has already been pulled.
