@@ -14,6 +14,8 @@
         #appimage-run
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.mcporter
         inputs.xiongchenyu6.packages.${pkgs.stdenv.hostPlatform.system}.cc-switch
+        # DSH Tauri：DeepSeek Harness 桌面客户端。应用内"自动更新"请关掉，统一走 nur-packages 升级。
+        inputs.xiongchenyu6.packages.${pkgs.stdenv.hostPlatform.system}.deepseek-harness-desktop
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.aperant
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.jules
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.agentsview
