@@ -212,11 +212,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796619730,
-        "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
+        "lastModified": 1796710576,
+        "narHash": "sha256-CtXp+8J+20o1ujJIWB8DDrRlKYeEKhdS8BHajrOI93E=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
+        "rev": "8eb1f6c4d3ab977a0d154dd4f057cdebefaacc1e",
         "type": "github"
       },
       "original": {
@@ -303,11 +303,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796632994,
-        "narHash": "sha256-QD2pliGxqkxR3tnsKUY8uxaz2tU99DJZ9oBnXbijzFw=",
+        "lastModified": 1796713126,
+        "narHash": "sha256-YJTz/5PWR2F7LVelZou2VoHkiQAw0eBY5W077QAyg7o=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "461dff56ddbc1b0bce660a80638014beabf05722",
+        "rev": "703363a2be47705b2da0fe9f5a223fce99217274",
         "type": "github"
       },
       "original": {
@@ -603,11 +603,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796680666,
-        "narHash": "sha256-5qt+b6gPPOriscomILMjhE69WeMLGNTa+CggmI7SnYc=",
+        "lastModified": 1796715863,
+        "narHash": "sha256-F+iikN9Vmhoc2848mKPjwadlPafZFNzKbK0e2ZHtz+Y=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "f09dea2465dd82b66ab8ae6ea99f82f2c942c6cb",
+        "rev": "7da42d95307c1bfc0438490888cdcca08e49de60",
         "type": "github"
       },
       "original": {
@@ -705,11 +705,11 @@
     "rime-frost": {
       "flake": false,
       "locked": {
-        "lastModified": 1796617810,
-        "narHash": "sha256-k3M0mWOnOrdGtROxVWglHEiwpQkk6eNtHRncd/IBThQ=",
+        "lastModified": 1796702734,
+        "narHash": "sha256-CPlw/E7CMBDM5j+s2pENcEbV48QudLldkH9RwWIEf6w=",
         "owner": "gaboolic",
         "repo": "rime-frost",
-        "rev": "cd4398584ac15f97320d53f114a991e5b0e4ac12",
+        "rev": "5cc8c62becbda981a78a5f294f2094b4b213ec1a",
         "type": "github"
       },
       "original": {
@@ -944,11 +944,11 @@
         "pkgs-by-name-for-flake-parts": "pkgs-by-name-for-flake-parts"
       },
       "locked": {
-        "lastModified": 1796680943,
-        "narHash": "sha256-u5vSNzXsEb1hFOmRVD6XexgL0rEGmOrKCQiQkiu/0BA=",
+        "lastModified": 1796715818,
+        "narHash": "sha256-feVEwobqirTPTCz2YWnfGk1H6mbH6hF5XRR7w5flgB8=",
         "owner": "xiongchenyu6",
         "repo": "nur-packages",
-        "rev": "18c5e11d26ed74417d9f13814da7348a74ae02d9",
+        "rev": "a1710ace4f300b2d14d26385045723713960a6c0",
         "type": "github"
       },
       "original": {
