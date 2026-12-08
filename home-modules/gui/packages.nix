@@ -130,7 +130,7 @@
             pip
           ]
         ))
-        python312Packages.huggingface-hub.out
+        python3Packages.huggingface-hub.out
         uv
         github-mcp-server
         qrencode

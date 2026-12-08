@@ -23,37 +23,6 @@ let
     ]
     ++ [
       llm-agents.overlays.shared-nixpkgs
-      # AnyIO 4.14.2 on Python 3.12 fails these TLS, eager-backend, uvloop and
-      # nested pytest tests (Darwin trips two more than Linux). Keep the
-      # remaining test suite enabled. Shared because python312Packages.
-      # huggingface-hub pulls it in on every desktop, macOS included.
-      (_: prev: {
-        python312 = prev.python312.override {
-          packageOverrides = lib.composeExtensions (prev.python312.packageOverrides or (_: _: { })) (
-            _: pyprev: {
-              anyio = pyprev.anyio.overridePythonAttrs (old: {
-                disabledTests = (old.disabledTests or [ ]) ++ [
-                  "test_tls_connectable"
-                  "test_propagates_inner_exception"
-                  "test_checkpoints_empty_inputs"
-                  "test_autouse_async_fixture"
-                  "test_hypothesis_module_mark"
-                  "test_hypothesis_function_mark"
-                  "test_start_with_value"
-                  "test_stepwise"
-                ];
-              });
-              # Reads the macOS system proxy through urllib's getproxies(), so
-              # it fails on any Mac running Clash with the system proxy on.
-              aiohttp = pyprev.aiohttp.overridePythonAttrs (old: {
-                disabledTests = (old.disabledTests or [ ]) ++ [
-                  "test_get_env_proxy_for_url_negative"
-                ];
-              });
-            }
-          );
-        };
-      })
       # 白霜拼音方案数据 (fcitx5-rime on Linux, Squirrel's ~/Library/Rime on
       # macOS); personal patches live in stow-managed/rime as *.custom.yaml.
       (_: prev: {
