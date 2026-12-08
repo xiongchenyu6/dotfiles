@@ -202,6 +202,22 @@
     KExecWatchdogSec = "1min"; # Time for kexec reboot
   };
 
+  # Local rebuilds compile CUDA (llama-cpp, whisper-cpp) and Rust packages in
+  # parallel; the defaults (max-jobs = nproc, cores = all) on 27G RAM with only
+  # zram swap thrash the desktop into a hard freeze. Cap the parallelism and
+  # keep nix-daemon in a memory-limited, low-priority cgroup so a runaway build
+  # gets throttled/OOM-killed instead of taking the session down.
+  nix.settings = {
+    max-jobs = 4;
+    cores = 4;
+  };
+  systemd.services.nix-daemon.serviceConfig = {
+    MemoryHigh = "16G";
+    MemoryMax = "20G";
+    CPUWeight = 20;
+    IOWeight = 20;
+  };
+
   # Enable watchdog daemon
   services.watchdogd = {
     enable = true;
@@ -211,12 +227,10 @@
         interval = 10; # Ping interval in seconds
         safe-exit = true; # Disable watchdog on clean exit when nowayout is not active
       };
-      loadavg = {
-        enabled = true;
-        interval = 60;
-        warning = 8.0; # Warning at load average 8
-        critical = 12.0; # Critical at load average 12 (will trigger reboot)
-      };
+      # Load average is not a hang signal: any 16-thread build exceeds 12 and
+      # this used to reboot the box mid-rebuild. Real hangs are covered by the
+      # hardware watchdog above.
+      loadavg.enabled = false;
       meminfo = {
         enabled = true;
         interval = 60;
