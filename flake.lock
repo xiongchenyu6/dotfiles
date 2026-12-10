@@ -944,11 +944,11 @@
         "pkgs-by-name-for-flake-parts": "pkgs-by-name-for-flake-parts"
       },
       "locked": {
-        "lastModified": 1796715818,
-        "narHash": "sha256-feVEwobqirTPTCz2YWnfGk1H6mbH6hF5XRR7w5flgB8=",
+        "lastModified": 1796882133,
+        "narHash": "sha256-Hq1cYWVdKCFpNVfzKn6Bbq19ENw8uwl0qAIrWovpNDQ=",
         "owner": "xiongchenyu6",
         "repo": "nur-packages",
-        "rev": "a1710ace4f300b2d14d26385045723713960a6c0",
+        "rev": "0c44dbb55fdf1b66d9b191a43ba7a844c44c529a",
         "type": "github"
       },
       "original": {
