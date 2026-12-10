@@ -28,6 +28,7 @@
         minicom
         doctl
         cf # Cloudflare CLI, successor to wrangler
+        nodejs_24 # real Node for cf (needs >= 22.18); the DeepSeek Harness ~/.local/bin/node shim defers to it
         gdrive
         gtrash
         #freerdp
