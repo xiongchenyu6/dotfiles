@@ -8,6 +8,8 @@
   # Home Manager needs a bit of information about you and the
   # paths it should manage.
   home = {
+    # cf (Cloudflare CLI) sends usage telemetry, including search query text, unless told not to.
+    sessionVariables.CF_SEND_TELEMETRY = "false";
     packages =
       with pkgs;
       [
