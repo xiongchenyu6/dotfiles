@@ -44,15 +44,17 @@ those paths; everything else on the apex still reaches the site untouched.
 Deploy it with:
 
 ```bash
-./scripts/cloudflare-matrix-delegation.sh --dry-run   # resolve the account only
+./scripts/cloudflare-matrix-delegation.sh --dry-run   # resolve the account, check the upload
 ./scripts/cloudflare-matrix-delegation.sh
 ```
 
-It authenticates with the `wrangler` OAuth login on the machine — `wrangler
-login` refreshes it when the access token has expired. The DNS-01 token in
+It authenticates with the `cf` (Cloudflare CLI) login on the machine — run
+`cf auth login` when it has expired. The Worker needs no bundling, so the
+script deploys `well-known-worker/` with `cf deploy --prebuilt` and the
+repository carries no `package.json`. The DNS-01 token in
 `secrets/common.yaml` cannot do this; it only carries *Zone -> DNS -> Edit*.
 
-Keep `HOMESERVER` in `well-known-worker/wrangler.toml` in sync with
+Keep `HOMESERVER` in `well-known-worker/worker.config.json` in sync with
 `tuwunel_host_name`.
 
 Verify end to end — this is the check that actually proves federation, not
