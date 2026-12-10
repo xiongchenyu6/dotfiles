@@ -25,7 +25,7 @@
         claude-monitor
         minicom
         doctl
-        wrangler
+        cf # Cloudflare CLI, successor to wrangler
         gdrive
         gtrash
         #freerdp
