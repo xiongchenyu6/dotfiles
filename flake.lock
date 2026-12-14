@@ -303,11 +303,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797151152,
-        "narHash": "sha256-UImoV5FV4aukterQMq4jKYE2kC90qw8UqGq39qScArc=",
+        "lastModified": 1797237067,
+        "narHash": "sha256-dmCAOMO3WN0O1I0+2/avADdnbEGOLUbAqL8GPfSUIRY=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "74eb504725e496cc94f6b8d9092ec09bda4a009e",
+        "rev": "92ed3c3ffc6ce4331415c5167b7f84068b9a4d46",
         "type": "github"
       },
       "original": {
@@ -407,11 +407,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797139740,
-        "narHash": "sha256-tMil6ohctcyyPdqal9mCo9RE3x6GpJm6+sDNAKDVIGY=",
+        "lastModified": 1797226466,
+        "narHash": "sha256-Zar+s5BHhmueLBtuoCr25RLwmOBGyxhJq5cXWV5dr94=",
         "owner": "olafkfreund",
         "repo": "nix-craftapps",
-        "rev": "c1c0e3513efb7d5a523e1f4a4e2a35dd6cb26e2d",
+        "rev": "b2f0a0e76211ad48f39e84ad0c3c5826cca9362b",
         "type": "github"
       },
       "original": {
@@ -603,11 +603,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797155364,
-        "narHash": "sha256-8Q2Wn1aMiXGknXq3sYVZlOIJf9tYW9dbqG0q3/MHAuM=",
+        "lastModified": 1797243567,
+        "narHash": "sha256-gj6AIXmO4kNYHUTjmozF5hNREHXmQJaWqKfeT8GYXFE=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "96d9caa86ee0c8423131b0fa3dc2aef8170c03b0",
+        "rev": "32c5cf00abc1d70bf59b1a1ebf2d94109854ed2c",
         "type": "github"
       },
       "original": {
@@ -705,11 +705,11 @@
     "rime-frost": {
       "flake": false,
       "locked": {
-        "lastModified": 1797134702,
-        "narHash": "sha256-PSjDkAT2spkwiDt3Q2PWL54EXdJqV/ooYjZp1UC1co0=",
+        "lastModified": 1797222301,
+        "narHash": "sha256-mK1jylX4vq2hhg2mXhu5fd6/Jn5ZUn730UH5tAAV1Aw=",
         "owner": "gaboolic",
         "repo": "rime-frost",
-        "rev": "173f3f6fdeb3ac0dde102339b161cd15ec301d0c",
+        "rev": "fa324e58fc2df99e19c903c33b37c98ab6cc0132",
         "type": "github"
       },
       "original": {
@@ -721,7 +721,7 @@
     "rime-wanxiang-gram": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-YwMHsIauLfBXRH8auseaMnrVMPn9h9O88kYkCJZJv7s=",
+        "narHash": "sha256-iNB8B3eIlw7lAv3a0WHghQgyUgbRCwtt/tzcM5zp/8I=",
         "type": "file",
         "url": "https://github.com/amzxyz/RIME-LMDG/releases/download/LTS/wanxiang-lts-zh-hans.gram"
       },
@@ -837,11 +837,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796869627,
-        "narHash": "sha256-x6+PQeQCvSdMKkxQk+F8Mgw56ZEl+lu7xIq7k09DANI=",
+        "lastModified": 1797215353,
+        "narHash": "sha256-68eUkDcFW/S7ZtlzHwQtVB/RGDDwR07jUmemdH8wU8I=",
         "owner": "nix-community",
         "repo": "srvos",
-        "rev": "4fd981efb2b0030ebd00eeefd1d3ab3d49105f82",
+        "rev": "80a002bc22ff8920af7e07117b58bed65b46cc9a",
         "type": "github"
       },
       "original": {
