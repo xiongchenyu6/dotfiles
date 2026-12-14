@@ -112,6 +112,10 @@ in
           Compression = true;
           ForwardAgent = true;
           AddKeysToAgent = "yes";
+          # Prefer hybrid post-quantum key exchange. macOS ships
+          # /etc/ssh/crypto/apple.conf with `KexAlgorithms ^ecdh-sha2-nistp256`,
+          # which otherwise wins; `^` keeps classical fallbacks for old servers.
+          KexAlgorithms = "^mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com";
           # forwardX11 = true;
           # forwardX11Trusted = true;
         };
