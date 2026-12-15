@@ -1611,24 +1611,6 @@ in
 
         # ========== LANGUAGE SUPPORT ==========
         {
-          plugin = pkgs.vimPlugins.rustaceanvim;
-          type = "lua";
-          config = ''
-            vim.g.rustaceanvim = {
-              server = {
-                default_settings = {
-                  ["rust-analyzer"] = {
-                    checkOnSave = {
-                      command = "clippy",
-                    },
-                  },
-                },
-              },
-            }
-          '';
-        }
-
-        {
           plugin = pkgs.vimPlugins.haskell-tools-nvim;
           type = "lua";
           config = ''
@@ -1714,6 +1696,27 @@ in
         }
 
         pkgs.vimPlugins.nvim-nio # Required dependency for nvim-dap-ui
+      ]
+      # rustaceanvim's integration tests fail in the aarch64-linux sandbox and
+      # Hydra has no cached build, so skip it there (only servers are aarch64).
+      ++ lib.optionals (!(pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isAarch64)) [
+        {
+          plugin = pkgs.vimPlugins.rustaceanvim;
+          type = "lua";
+          config = ''
+            vim.g.rustaceanvim = {
+              server = {
+                default_settings = {
+                  ["rust-analyzer"] = {
+                    checkOnSave = {
+                      command = "clippy",
+                    },
+                  },
+                },
+              },
+            }
+          '';
+        }
       ]
       # Copilot pulls a ~200 MB closure (bundled language server + tree-sitter
       # wasm) and needs Node.js, so it's desktop/dev-only — omitted on

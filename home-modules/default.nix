@@ -38,11 +38,16 @@ in
   sops = lib.mkIf (!isRoot) {
     defaultSopsFile = ../secrets/common.yaml;
     gnupg.home = "~/.gnupg";
+    # Personal post-quantum (ML-KEM-768 + X25519) identity; gnupg stays for the
+    # YubiKey break-glass recipient.
+    age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
   };
 
   home = {
     packages = with pkgs; [
       home-manager
     ];
+    # macOS sops looks under ~/Library/Application Support by default.
+    sessionVariables.SOPS_AGE_KEY_FILE = lib.mkIf (!isRoot) "${config.xdg.configHome}/sops/age/keys.txt";
   };
 }
