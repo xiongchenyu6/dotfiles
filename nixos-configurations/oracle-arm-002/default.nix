@@ -38,6 +38,7 @@
     ./freqtrade-ohlc.nix
     ./owner-runner.nix
     ./trend-shadow.nix
+    ./csp-shadow.nix
     ./nautilus.nix
   ];
 

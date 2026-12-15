@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "start": "2026-12-18T08:00:00+00:00",
+  "currency": "BTC",
+  "otm": [
+    0.1,
+    0.15,
+    0.2
+  ],
+  "tenor_days": 7,
+  "sale_window_hours": 6,
+  "fees": {
+    "trade": 0.0003,
+    "delivery": 0.00015,
+    "cap": 0.125
+  },
+  "implementation_sha256": "797084e15316ef1ac9f8e174abdd83042f4641407a851ca8065b0b908a00e968"
+}
