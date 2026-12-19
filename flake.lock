@@ -212,11 +212,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797414674,
-        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
+        "lastModified": 1797631142,
+        "narHash": "sha256-c9rrvbLgGgexQwot/5DPVymKy+qTZk0YuGo+g38OV9I=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
+        "rev": "6249d08823f93dc35cb6fdfaeab58acce9de216a",
         "type": "github"
       },
       "original": {
@@ -303,11 +303,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797499250,
-        "narHash": "sha256-Ok2HCXOsiHl3UUceh8AZQFVYEk6N9x+XtvEjAAg00S4=",
+        "lastModified": 1797639574,
+        "narHash": "sha256-MWnCEaabOzZxGw6F9aQaYo8qCu388Z7U/C6xw9rp1FE=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "9a7d0a883d1da85d420eb58839fba7b857b213c7",
+        "rev": "b7486517f6ef1b14625c1a2aca64c7a4b7af5898",
         "type": "github"
       },
       "original": {
@@ -407,11 +407,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797485336,
-        "narHash": "sha256-ZiyX0dekV0AFcrclFrrsc4YUZ6p32kii1j5ToLPv3Ao=",
+        "lastModified": 1797571528,
+        "narHash": "sha256-tZapTyuhMoR8jSTQsD0sy5pAw9JzpiBv+CN6f81vUJs=",
         "owner": "olafkfreund",
         "repo": "nix-craftapps",
-        "rev": "d34f8348e2f9b1b27765e167ceb321c045dda3d0",
+        "rev": "30f6f532c1c115155ec5a1864dc4d6619b481be1",
         "type": "github"
       },
       "original": {
@@ -603,11 +603,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797558032,
-        "narHash": "sha256-pgo+K/mkzmy4dFD3Jlw5MakMnh08IUfiZRK1Z5ZchAI=",
+        "lastModified": 1797644267,
+        "narHash": "sha256-QfWWeKAcXJan6wwL9Wo9mtTLPUjPHiogUiQAsWaE17c=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "408af02c8f380b4ab08460f6f523aa0e68bdb255",
+        "rev": "28890dd802a52d16ab1862fc58dbdfd264c4bfeb",
         "type": "github"
       },
       "original": {
@@ -705,11 +705,11 @@
     "rime-frost": {
       "flake": false,
       "locked": {
-        "lastModified": 1797519320,
-        "narHash": "sha256-fPeda92by4Vy9qagCjmv+dxWKDY1B2FsVXjisEmEeDY=",
+        "lastModified": 1797573652,
+        "narHash": "sha256-/ZDnUXSjytvXE7H4+bmN/qXVfLesuVAkxEhzW5+Zi7w=",
         "owner": "gaboolic",
         "repo": "rime-frost",
-        "rev": "d24d00f599195e9e6315cd02b9ac54adc3dbd5de",
+        "rev": "f0f40f031ab9d1d3feff8c6dedfe9de6e1168098",
         "type": "github"
       },
       "original": {
