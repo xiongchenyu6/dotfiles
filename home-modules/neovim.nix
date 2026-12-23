@@ -1768,7 +1768,7 @@ in
           fd
           fzf
           tree-sitter
-          gnupg # Required for gpg.nvim plugin
+          gnupg_25_experimental # Required for gpg.nvim plugin + PQ encryption
         ]
         ++ lib.optionals (!cfg.lightweight) [
           # Language servers (desktop only)

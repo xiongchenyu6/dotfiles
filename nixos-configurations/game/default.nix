@@ -59,6 +59,17 @@
   ];
 
   nixpkgs.overlays = [
+    # WeChat's upstream deb is still at 4.1.13.29, but the Wayback Machine
+    # capture nixpkgs falls back to now redirects to an older upload. Fetch
+    # the same 4.1.13.29 artifact straight from upstream instead.
+    (_: prev: {
+      wechat = prev.wechat.overrideAttrs (_: {
+        src = prev.fetchurl {
+          url = "https://dldir1v6.qq.com/weixin/Universal/Linux/WeChatLinux_x86_64.deb";
+          hash = "sha256-1bIcbiEYaliywv1BcSpO+Q+UUnNZMaa4UA6FxbCROws=";
+        };
+      });
+    })
     # aw-core imports playhouse.sqlite_ext, which peewee 4 no longer ships;
     # nixpkgs moved peewee to 4.x but keeps peewee_3, so build aw-core on it.
     (_: prev: {

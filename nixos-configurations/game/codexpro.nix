@@ -10,7 +10,7 @@ let
 in
 {
   # Secrets live in secrets/common.yaml (defaultSopsFile), encrypted to the
-  # game host age key. Both are read by systemd via LoadCredential (root), so
+  # game host PQ age key. Both are read by systemd via LoadCredential (root), so
   # the default root:root 0400 ownership is correct.
   sops.secrets = {
     "cloudflared/codexpro-game-credentials".restartUnits = [ "cloudflared-tunnel-${tunnelId}.service" ];

@@ -80,8 +80,10 @@ stdenv.mkDerivation {
   dontConfigure = true;
   dontBuild = true;
   # --service re-executes the ELF through sudo, bypassing the shell wrapper.
-  # dlopen calls originate in librustdesk.so, so its own RUNPATH must include
-  # the private DRM helper and optional runtime libraries.
+  # glibc dlopen() only searches the calling DSO's own RUNPATH (not its
+  # loader's), so patch both librustdesk.so and libdrmtap.so: libdrmtap
+  # dlopen()s libEGL.so.1 / libGLESv2.so.2 (from libglvnd, dispatching to
+  # /run/opengl-driver/lib) to GPU-detile tiled scanout buffers (e.g. amdgpu).
   preFixup = ''
     fixRustdeskRunpath() {
       ${patchelf}/bin/patchelf --add-rpath "$out/lib:/run/opengl-driver/lib:${
@@ -94,6 +96,13 @@ stdenv.mkDerivation {
           systemd
         ]
       }" "$out/share/rustdesk/lib/librustdesk.so"
+      for libdrmtap in "$out/lib"/libdrmtap.so.*.*; do
+        if [ -f "$libdrmtap" ] && [ ! -L "$libdrmtap" ]; then
+          ${patchelf}/bin/patchelf --add-rpath "/run/opengl-driver/lib:${
+            lib.makeLibraryPath [ libglvnd ]
+          }" "$libdrmtap"
+        fi
+      done
     }
     # Run after autoPatchelf; never rewrite Flutter's libapp.so snapshot.
     postFixupHooks+=(fixRustdeskRunpath)
@@ -109,7 +118,7 @@ stdenv.mkDerivation {
       fi
     done
     makeWrapper "$out/share/rustdesk/rustdesk" "$out/bin/rustdesk" \
-      --prefix LD_LIBRARY_PATH : "$out/lib:/run/opengl-driver/lib" \
+      --prefix LD_LIBRARY_PATH : "$out/lib:/run/opengl-driver/lib:${lib.makeLibraryPath [ libglvnd ]}" \
       --prefix GST_PLUGIN_SYSTEM_PATH_1_0 : "${gst_all_1.gstreamer}/lib/gstreamer-1.0:${pipewire}/lib/gstreamer-1.0:${gst_all_1.gst-plugins-base}/lib/gstreamer-1.0" \
       --prefix PATH : ${
         lib.makeBinPath [

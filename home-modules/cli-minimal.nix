@@ -215,6 +215,8 @@ in
     };
     gpg = {
       enable = true;
+      # GnuPG 2.5 adds hybrid post-quantum encryption (ML-KEM + ECC).
+      package = pkgs.gnupg_25_experimental;
       scdaemonSettings = {
         debug-level = "guru";
         log-file = "${config.home.homeDirectory}/.cache/gnupg/scdaemon.log";
@@ -237,6 +239,8 @@ in
         verify-options = "show-uid-validity";
         with-fingerprint = false;
         require-cross-certification = true;
+        # Refuse non-PQ encryption recipients (AES-256 + Kyber is enforced).
+        require-pqc-encryption = true;
         no-symkey-cache = true;
         use-agent = true;
         #throw-keyids = true;
