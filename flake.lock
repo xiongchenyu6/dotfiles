@@ -303,11 +303,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798051788,
-        "narHash": "sha256-THqYQpvcFdyY41lmYpp3gAmmpMErQFU1De2fzintTu0=",
+        "lastModified": 1798072381,
+        "narHash": "sha256-nRIACWDZ4uKwHn8fP9WDjPA+4YJAFL+RMGzT7FJrUJE=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "5f15717cabf9eebd52a4508022506bd50941c336",
+        "rev": "5da84e6e1c832bb8075327690dbc8e84383e9db4",
         "type": "github"
       },
       "original": {
@@ -603,11 +603,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798057516,
-        "narHash": "sha256-C58uFrUtZ1ydLzfCt7IxJUnjDWFwmc+zHX5H9hZJFwM=",
+        "lastModified": 1798075439,
+        "narHash": "sha256-zTvyFFXKzrmwfDzEpEllaZV35Crki4gc3D1GYrRQMVo=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "332bc3853a28ae451bfe35636b972f214bb246a4",
+        "rev": "af7969b876e5be5ddf1c9b227276ace4188fa1c9",
         "type": "github"
       },
       "original": {
@@ -944,11 +944,11 @@
         "pkgs-by-name-for-flake-parts": "pkgs-by-name-for-flake-parts"
       },
       "locked": {
-        "lastModified": 1798058875,
-        "narHash": "sha256-xVXc9LB06jNip+i/n0OJ9LoCQ97kpQsrxTMuOlNWDng=",
+        "lastModified": 1798075417,
+        "narHash": "sha256-0SztLK+HoS/6IKW3c8LlgHb4qc5NqKQEq7EGknaLkSQ=",
         "owner": "xiongchenyu6",
         "repo": "nur-packages",
-        "rev": "b16da20961b78d95c10151eeae8b184efd409821",
+        "rev": "53b7da13e49bace61f105711e6c339161729070b",
         "type": "github"
       },
       "original": {
