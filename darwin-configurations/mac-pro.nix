@@ -63,12 +63,19 @@
       # daemon from the netbird formula as a launchd service. Log in once with
       # `netbird up --management-url <company>`.
       "netbirdio/tap/netbird-ui"
+      # Orca AI agent IDE. Homebrew core's `orca` cask is plotly/orca, so use
+      # upstream's tap-qualified cask.
+      "stablyai/orca/orca"
     ];
     brews = [ "netbirdio/tap/netbird" ];
     # Homebrew refuses formulae from untrusted third-party taps.
     taps = [
       {
         name = "netbirdio/tap";
+        trusted = true;
+      }
+      {
+        name = "stablyai/orca";
         trusted = true;
       }
     ];
