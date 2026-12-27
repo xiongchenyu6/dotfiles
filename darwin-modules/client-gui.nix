@@ -38,7 +38,7 @@
     casks = [
       "google-chrome"
       "iterm2"
-      "squirrel" # Rime input method; schema data in stow-managed/rime
+      "squirrel-app" # Rime input method; schema data in stow-managed/rime
       "bitwarden"
       "keepassxc"
       "discord"

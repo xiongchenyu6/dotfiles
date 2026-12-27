@@ -91,6 +91,10 @@ in
       path = "${osConfig.users.users."freeman.xiong".home}/.ssh/id_ed25519";
       mode = "600";
     };
+    "ssh/freeman.xiong/id_mldsa44_ed25519" = {
+      path = "${osConfig.users.users."freeman.xiong".home}/.ssh/id_mldsa44_ed25519";
+      mode = "600";
+    };
     # Define API key secrets (they'll be used by the template)
     "api-keys/OPENROUTER_API_KEY" = { };
     "api-keys/Github_Access_Token" = { };
@@ -155,13 +159,53 @@ in
 
   # opencode and pi talk to the work OpenAI-compatible gateway; its URL is in
   # sops (work-openai-base-url). Pi keeps its other preferences mutable.
+  # The local llama.cpp Qwen server (LaunchAgent local.qwen-flash, 127.0.0.1:8088)
+  # is declared here too so GUI clients that run `pi` from the default agent
+  # directory (e.g. Orca's model picker) can see it, not just shells that set
+  # PI_CODING_AGENT_DIR to the qwen-flash profile.
   sops.templates."pi-models.json" = lib.mkIf enableHomeSops {
     path = "${config.home.homeDirectory}/.pi/agent/models.json";
     content = builtins.toJSON {
-      providers.openai = {
-        baseUrl = config.sops.placeholder."work-openai-base-url";
-        apiKey = "$OPENAI_API_KEY";
-        headers."x-openai-actor-authorization" = "local-image-extension";
+      providers = {
+        openai = {
+          baseUrl = config.sops.placeholder."work-openai-base-url";
+          apiKey = "$OPENAI_API_KEY";
+          headers."x-openai-actor-authorization" = "local-image-extension";
+        };
+        local-qwen = {
+          baseUrl = "http://127.0.0.1:8088/v1";
+          api = "openai-completions";
+          apiKey = "local";
+          models = [
+            {
+              id = "qwen4-35b-a3b-uncensored";
+              name = "Qwen4 35B-A3B Uncensored (Local)";
+              reasoning = true;
+              contextWindow = 1048576;
+              maxTokens = 65536;
+              thinkingLevelMap = {
+                minimal = "low";
+                low = "low";
+                medium = "high";
+                high = "high";
+                xhigh = "xhigh";
+                max = null;
+              };
+              samplingParams = {
+                temperature = 1.0;
+                top_p = 0.95;
+                top_k = 20;
+                min_p = 0.0;
+              };
+              samplingParamsByThinkingLevel.off = {
+                temperature = 0.7;
+                top_p = 0.8;
+                presence_penalty = 1.5;
+              };
+              input = [ "text" "image" ];
+            }
+          ];
+        };
       };
     };
   };
@@ -176,6 +220,10 @@ in
     file = {
       ".ssh/id_ed25519.pub" = {
         text = shares.users."freeman.xiong".public-key;
+        executable = false;
+      };
+      ".ssh/id_mldsa44_ed25519.pub" = {
+        text = shares.users."freeman.xiong".pq-public-key;
         executable = false;
       };
     };

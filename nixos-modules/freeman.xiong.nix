@@ -21,6 +21,7 @@
         group = "users";
         uid = 1000;
         openssh.authorizedKeys.keys = [
+          shares.users."freeman.xiong".pq-public-key
           shares.users."freeman.xiong".public-key
           shares.users."freeman.xiong".yubikey
           "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBJs7kCjPFf372r6JrSbJ3HcwKyisiOWY2jogSnJ03fCukRKFQVkTQeU7hthTFy8JdrwpQnR8spIdTkaKU9XbBR0="

@@ -116,6 +116,12 @@ in
           # /etc/ssh/crypto/apple.conf with `KexAlgorithms ^ecdh-sha2-nistp256`,
           # which otherwise wins; `^` keeps classical fallbacks for old servers.
           KexAlgorithms = "^mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com";
+          # Offer the hybrid ML-DSA-44 key first (OpenSSH >= 10.6 servers);
+          # older servers reject it and the Ed25519 key is tried next.
+          IdentityFile = [
+            "~/.ssh/id_mldsa44_ed25519"
+            "~/.ssh/id_ed25519"
+          ];
           # forwardX11 = true;
           # forwardX11Trusted = true;
         };
