@@ -16,3 +16,9 @@ cliproxyapi_gateway: 172.31.250.1
 cliproxyapi_domain: gateway.example.com
 cliproxyapi_ssl_cert: /etc/nginx/ssl/gateway.crt
 cliproxyapi_ssl_key: /etc/nginx/ssl/gateway.key
+
+# Optional user interface, deploy-home.yml. home.sh tests with this model.
+cliproxyapi_home_image: "eceasy/cli-proxy-api-home:v1.3.3@sha256:737e155aec87edb43d4ca7cda5ea8ae4703a141f6dbecc9bf10e6297b53f9e30"
+cliproxyapi_home_port: 8327
+cliproxyapi_home_mem_limit: 512m
+cliproxyapi_test_model: gemini-2.5-flash-lite

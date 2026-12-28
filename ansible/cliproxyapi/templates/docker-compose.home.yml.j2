@@ -1,0 +1,36 @@
+# CLIProxyAPIHome beside the gateway. Read only when .env names this file.
+services:
+  home:
+    image: {{ cliproxyapi_home_image }}
+    container_name: cliproxyapi-home
+    restart: unless-stopped
+    user: "{{ ansible_facts.user_uid }}:{{ ansible_facts.user_gid }}"
+    working_dir: /data
+    command: ["/CLIProxyAPIHome/CLIProxyAPIHome"]
+    environment:
+      - HOME=/data
+      - TZ={{ cliproxyapi_tz }}
+    ports:
+      - "127.0.0.1:{{ cliproxyapi_home_port }}:8327"
+    volumes:
+      - ./home/data:/data
+    mem_limit: {{ cliproxyapi_home_mem_limit }}
+    memswap_limit: {{ cliproxyapi_home_mem_limit }}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8327"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks: [gateway]
+
+  # The gateway from docker-compose.yml, now told to use Home.
+  cliproxyapi:
+    env_file: [./home/gateway.env]

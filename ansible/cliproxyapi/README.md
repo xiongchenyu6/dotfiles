@@ -2,7 +2,8 @@
 
 Deploys [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI), an AI API
 gateway in one container without a database. It can take the place of
-`../sub2api` for one person. It has no user accounts, no limits per key and no
+`../sub2api` for one person. On its own it has no user accounts, no limits per
+key and no
 usage statistics.
 
 ```bash
@@ -28,3 +29,25 @@ sed 's/.*/header = "X-Management-Key: &"/' management-key |
 
 The settings that make requests look like Claude Code or the Codex client are
 switched off. To update, change the tag and digest in `vars/main.yml`.
+
+## With a web page: CLIProxyAPIHome
+
+[Home](https://github.com/router-for-me/CLIProxyAPIHome) adds users, limits,
+usage and a web page. It is optional:
+
+```bash
+ansible-playbook -i inventory.ini deploy-home.yml   # starts Home and copies keys, settings and logins into it
+ssh your-host ./cliproxyapi/home.sh on              # connects the gateway to it
+ssh your-host ./cliproxyapi/home.sh off             # way back to config.yaml and data/auths
+```
+
+- **Web page:** anyone who can open it can register, and that cannot be
+  switched off. So it listens on localhost only, and nginx does not publish it.
+  Use `ssh -L 8327:127.0.0.1:8327 your-host`, then
+  `http://localhost:8327/management.html`. The key is in `home/management-key`.
+- **While Home is down, the gateway answers every request with 503.** Both come
+  back by themselves in either order. After a restart of Home that took up to a
+  minute in tests.
+- While Home is on, changes in `data/config.yaml` have no effect. Keys and
+  logins added in Home do not work after `home.sh off`.
+- Copied keys belong to no user, so user limits do not apply to them.

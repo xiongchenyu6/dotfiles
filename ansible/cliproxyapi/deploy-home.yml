@@ -1,0 +1,52 @@
+---
+# Optional, after deploy-cliproxyapi.yml. The gateway keeps running as it is
+# until "home.sh on".
+- name: Deploy CLIProxyAPIHome beside CLIProxyAPI
+  hosts: cliproxyapi_servers
+  become: false
+  vars_files:
+    - vars/main.yml
+
+  tasks:
+    - name: Create directories
+      ansible.builtin.file:
+        path: "{{ cliproxyapi_deploy_dir }}/{{ item }}"
+        state: directory
+        mode: "0700"
+      loop: [home, home/data]
+
+    - name: Write docker-compose.home.yml
+      ansible.builtin.template:
+        src: docker-compose.home.yml.j2
+        dest: "{{ cliproxyapi_deploy_dir }}/docker-compose.home.yml"
+        mode: "0600"
+
+    - name: Write Home's database settings
+      ansible.builtin.copy:
+        dest: "{{ cliproxyapi_deploy_dir }}/home/data/cluster.yaml"
+        mode: "0600"
+        content: |
+          sqlite:
+            path: "/data/home.db"
+          node:
+            external-ip: "cliproxyapi-home"
+            port: 8327
+
+    - name: Install home.sh
+      ansible.builtin.template:
+        src: home.sh.j2
+        dest: "{{ cliproxyapi_deploy_dir }}/home.sh"
+        mode: "0700"
+
+    - name: Install home-setup.sh
+      ansible.builtin.copy:
+        src: home-setup.sh
+        dest: "{{ cliproxyapi_deploy_dir }}/home-setup.sh"
+        mode: "0700"
+
+    - name: Fill Home once from the gateway's own files
+      ansible.builtin.command: ./home-setup.sh
+      args:
+        chdir: "{{ cliproxyapi_deploy_dir }}"
+      register: cliproxyapi_home_setup
+      changed_when: "'Home is filled' in cliproxyapi_home_setup.stdout"

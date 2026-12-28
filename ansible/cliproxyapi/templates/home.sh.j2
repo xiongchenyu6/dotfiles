@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# home.sh on:  the gateway takes keys, logins and settings from CLIProxyAPIHome.
+# home.sh off: the gateway works alone again, with data/config.yaml and data/auths.
+# Safe to run twice. Nothing is deleted. nginx and sub2api are not touched.
+set -uo pipefail
+umask 077
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+
+ALONE=(docker compose --env-file /dev/null -f docker-compose.yml)
+BOTH=(docker compose --env-file /dev/null -f docker-compose.yml -f docker-compose.home.yml)
+
+# One very short real request. Never shows the key.
+answers() {
+	python3 -I - <<'PY'
+import json, re, sys, time, urllib.request
+key = re.search(r'^access:.*?api-keys:\s*\n\s*- "?(sk-[A-Za-z0-9]+)', open('data/config.yaml').read(), re.S | re.M)[1]
+body = json.dumps({'contents': [{'role': 'user', 'parts': [{'text': 'Reply with the single word pong.'}]}]}).encode()
+base = 'http://127.0.0.1:{{ cliproxyapi_port }}/v1beta/models'
+why = 'no answer'
+end = time.time() + 120
+asked = 0
+while time.time() < end and asked < 3:
+    try:
+        # The list costs no quota, so wait on that before asking Google.
+        with urllib.request.urlopen(urllib.request.Request(base, headers={'x-goog-api-key': key}), timeout=10) as r:
+            if b'{{ cliproxyapi_test_model }}"' not in r.read():
+                raise ValueError('the model list is not ready')
+        asked += 1
+        q = urllib.request.Request(base + '/{{ cliproxyapi_test_model }}:generateContent', data=body,
+                                   headers={'x-goog-api-key': key, 'content-type': 'application/json'})
+        with urllib.request.urlopen(q, timeout=60) as r:
+            parts = [p for c in json.load(r)['candidates'] for p in (c.get('content') or {}).get('parts') or []]
+            if ''.join(p.get('text', '') for p in parts).strip():
+                sys.exit(0)
+            why = 'Google answered without text'
+    except Exception as e:
+        why = str(e)
+    time.sleep(2)
+print('The gateway does not answer: ' + why)
+sys.exit(1)
+PY
+}
+
+case ${1:-} in
+off)
+	"${ALONE[@]}" up -d cliproxyapi 2>&1 | tail -1
+	[ "${PIPESTATUS[0]}" = 0 ] || { echo "NOT CHANGED: Docker did not start the gateway."; exit 1; }
+	rm -f .env
+	answers || { echo "HOME IS OFF, but the test request failed, see above."; exit 1; }
+	docker stop cliproxyapi-home >/dev/null
+	echo "HOME IS OFF: the gateway works alone with data/config.yaml. Keys and accounts added in Home do not work now."
+	;;
+on)
+	"${BOTH[@]}" up -d home 2>&1 | tail -1
+	[ "${PIPESTATUS[0]}" = 0 ] || { echo "NOT CHANGED: Docker did not start Home."; exit 1; }
+	for _ in $(seq 30); do
+		[ "$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:{{ cliproxyapi_home_port }}/management.html)" = 200 ] && break
+		sleep 1
+	done
+	"${BOTH[@]}" up -d cliproxyapi 2>&1 | tail -1
+	# So that a plain "docker compose" in this folder keeps using both files.
+	echo 'COMPOSE_FILE=docker-compose.yml:docker-compose.home.yml' >.env
+	if answers; then
+		echo "HOME IS ON. Way back: $PWD/home.sh off"
+	else
+		echo "Going back to the gateway without Home ..."
+		"$0" off
+		exit 1
+	fi
+	;;
+*)
+	echo "Use: $0 on | off"
+	exit 2
+	;;
+esac
