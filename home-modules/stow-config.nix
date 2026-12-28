@@ -44,8 +44,17 @@ in
       allowOther = false;
       directories = [
         #"config/.config/nvim"
-        "password-store/.local/share/password-store"
-        "rime/.local/share/fcitx5/rime"
+        # Symlinks, not the default bindfs: a bindfs mount made during
+        # activation is undone with `fusermount`, which systems with only
+        # `fusermount3` do not have, so activation fails at boot.
+        {
+          directory = "password-store/.local/share/password-store";
+          method = "symlink";
+        }
+        {
+          directory = "rime/.local/share/fcitx5/rime";
+          method = "symlink";
+        }
         # Personal AI skills/prompts, maintained in the repo and linked into
         # ~/.claude so Claude Code picks them up in every project. Symlink
         # method (not bindfs) so edits in the repo are live immediately.
