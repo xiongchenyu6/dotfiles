@@ -24,6 +24,45 @@
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.pkg-config ];
         buildInputs = (old.buildInputs or [ ]) ++ [ prev.aws-lc ];
       });
+      # geos 3.14.1's unit-geom-Envelope test asserts that no FE_INVALID flag is
+      # left set, which fails on macOS 27. Only a stray FP flag is wrong, not a
+      # geometry result, so skip that one test and keep the rest.
+      # Pulled in by pgcli (psycopg -> shapely -> geos).
+      geos = prev.geos.overrideAttrs {
+        checkPhase = ''
+          runHook preCheck
+          ctest --output-on-failure -j "$NIX_BUILD_CORES" -E '^unit-geom-Envelope$'
+          runHook postCheck
+        '';
+      };
+      # rustaceanvim's tests pull in codelldb and thus lldb, which fails to link
+      # here (`xcrun: tool 'codesign' not found`). Nothing at runtime needs it.
+      # The tests run in the Lua package that the Vim plugin wraps.
+      vimPlugins = prev.vimPlugins.extend (
+        _: _: {
+          rustaceanvim = prev.neovimUtils.buildNeovimPlugin {
+            luaAttr = prev.neovim-unwrapped.lua.pkgs.rustaceanvim.overrideAttrs {
+              doCheck = false;
+              nativeCheckInputs = [ ];
+            };
+          };
+        }
+      );
+      # The wheel's metadata is named cmakelang, so the pname lookup always fails.
+      # Used by cmake-language-server's tests.
+      cmake-format = prev.cmake-format.overridePythonAttrs { dontCheckPythonMetadata = true; };
+      # Both build with -Werror and trip over warnings new in the current clang /
+      # libc++. Pulled in by ffmpeg-full and ueberzugpp respectively.
+      vvenc = prev.vvenc.overrideAttrs (old: {
+        env = old.env // {
+          NIX_CFLAGS_COMPILE = "${old.env.NIX_CFLAGS_COMPILE} -Wno-error=deprecated-declarations";
+        };
+      });
+      microsoft-gsl = prev.microsoft-gsl.overrideAttrs (old: {
+        env = old.env // {
+          NIX_CFLAGS_COMPILE = "${old.env.NIX_CFLAGS_COMPILE} -Wno-error";
+        };
+      });
     })
   ];
   system.darwinLabel = "gui";

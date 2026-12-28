@@ -51,6 +51,11 @@ in
               buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.tpm2-tss ];
             });
           };
+        }
+        # The flake's own ck bypasses our overlays, including the microsoft-gsl
+        # fix (mac-pro.nix) that onnxruntime needs to build on macOS.
+        // lib.optionalAttrs (pkgs.stdenv.hostPlatform.isDarwin && upstream ? ck) {
+          ck = upstream.ck.override { inherit (pkgs) onnxruntime; };
         };
     in
     map (name: agents.${name}) (
