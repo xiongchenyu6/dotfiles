@@ -209,6 +209,39 @@ in
             }
           ];
         };
+        # A second local server on 127.0.0.1:8089. pi runs the `!` command at
+        # request time, so the key stays in a local file and out of the store.
+        local-nano = {
+          baseUrl = "http://127.0.0.1:8089/v1";
+          api = "openai-completions";
+          apiKey = "!cat \"$HOME/Library/Application Support/local-nano/api-key\"";
+          models = [
+            {
+              id = "mistral-5-nano-uncensored";
+              name = "Mistral 5 Nano 95B-A7B Uncensored (Local)";
+              reasoning = true;
+              contextWindow = 1048576;
+              maxTokens = 65536;
+              thinkingLevelMap = {
+                minimal = "low";
+                low = "low";
+                medium = "high";
+                high = "high";
+                xhigh = "max";
+                max = "max";
+              };
+              samplingParams = {
+                temperature = 1.0;
+                top_p = 1.0;
+                min_p = 0.005;
+              };
+              input = [
+                "text"
+                "image"
+              ];
+            }
+          ];
+        };
       };
     };
   };
