@@ -12,7 +12,7 @@ in {
       StateDirectoryMode = "0700";
       UMask = "0077";
       ExecStart = "${python}/bin/python ${source}/scripts/trend_shadow.py --home /var/lib/quant-trend-shadow/v2 --plan ${source}/research/trend-shadow-plan.json";
-      RuntimeMaxSec = 900;
+      TimeoutStartSec = 900;
       NoNewPrivileges = true;
       PrivateTmp = true;
       ProtectHome = true;

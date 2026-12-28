@@ -1,0 +1,20 @@
+{
+  "name": "matrix-well-known",
+  "compatibilityDate": "2026-01-01",
+  "triggers": [
+    {
+      "type": "fetch",
+      "pattern": "starslab.qzz.io/.well-known/matrix/*",
+      "zone": "starslab.qzz.io"
+    }
+  ],
+  "observability": { "enabled": false },
+  "env": {
+    "HOMESERVER": { "type": "text", "value": "matrix.starslab.qzz.io" }
+  },
+  "manifest": {
+    "type": "complete",
+    "mainModule": "index.js",
+    "modules": { "index.js": { "type": "esm" } }
+  }
+}

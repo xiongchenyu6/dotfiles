@@ -112,6 +112,16 @@ in
           Compression = true;
           ForwardAgent = true;
           AddKeysToAgent = "yes";
+          # Prefer hybrid post-quantum key exchange. macOS ships
+          # /etc/ssh/crypto/apple.conf with `KexAlgorithms ^ecdh-sha2-nistp256`,
+          # which otherwise wins; `^` keeps classical fallbacks for old servers.
+          KexAlgorithms = "^mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com";
+          # Offer the hybrid ML-DSA-44 key first (OpenSSH >= 10.6 servers);
+          # older servers reject it and the Ed25519 key is tried next.
+          IdentityFile = [
+            "~/.ssh/id_mldsa44_ed25519"
+            "~/.ssh/id_ed25519"
+          ];
           # forwardX11 = true;
           # forwardX11Trusted = true;
         };
@@ -211,6 +221,8 @@ in
     };
     gpg = {
       enable = true;
+      # GnuPG 2.5 adds hybrid post-quantum encryption (ML-KEM + ECC).
+      package = pkgs.gnupg_25_experimental;
       scdaemonSettings = {
         debug-level = "guru";
         log-file = "${config.home.homeDirectory}/.cache/gnupg/scdaemon.log";
@@ -233,6 +245,8 @@ in
         verify-options = "show-uid-validity";
         with-fingerprint = false;
         require-cross-certification = true;
+        # Refuse non-PQ encryption recipients (AES-256 + Kyber is enforced).
+        require-pqc-encryption = true;
         no-symkey-cache = true;
         use-agent = true;
         #throw-keyids = true;

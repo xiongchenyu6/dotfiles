@@ -41,12 +41,17 @@ in
           [
             ezModules.zsh
             ezModules.cli-development
+            ezModules.darwin-skills
+            ezModules.shared-agent-skills
+            ezModules.antigravity-computer-use
             ezModules.gui
           ]
         else if hasGuiTag then
           [
             ezModules.workstation
             ezModules.stow-config
+            ezModules.shared-agent-skills
+            ezModules.computer-use-linux
           ]
         else
           [
@@ -86,6 +91,10 @@ in
       path = "${osConfig.users.users."freeman.xiong".home}/.ssh/id_ed25519";
       mode = "600";
     };
+    "ssh/freeman.xiong/id_mldsa44_ed25519" = {
+      path = "${osConfig.users.users."freeman.xiong".home}/.ssh/id_mldsa44_ed25519";
+      mode = "600";
+    };
     # Define API key secrets (they'll be used by the template)
     "api-keys/OPENROUTER_API_KEY" = { };
     "api-keys/Github_Access_Token" = { };
@@ -93,6 +102,7 @@ in
     "api-keys/SLACK_TEAM_ID" = { };
     "api-keys/OPENAI_API_KEY" = { };
     "api-keys/TYPESAFE_API_KEY" = { };
+    "api-keys/STITCH_API_KEY" = { };
   };
 
   # Use sops template for environment variables - much cleaner!
@@ -105,20 +115,100 @@ in
       # codex CLI 的 api-key 模式只认环境变量,不读 ~/.codex/auth.json
       OPENAI_API_KEY=${config.sops.placeholder."api-keys/OPENAI_API_KEY"}
       TYPESAFE_API_KEY=${config.sops.placeholder."api-keys/TYPESAFE_API_KEY"}
+      STITCH_API_KEY=${config.sops.placeholder."api-keys/STITCH_API_KEY"}
     '';
     path = "${config.home.homeDirectory}/.config/environment.d/50-api-keys.conf";
     mode = "600";
   };
 
+  home.activation.configureStitchMcp = lib.mkIf enableHomeSops (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      key_file="${config.sops.secrets."api-keys/STITCH_API_KEY".path}"
+      if [[ -r "$key_file" && -s "$key_file" ]]; then
+        mcp_dir="$HOME/.gemini/config"
+        mcp_config="$mcp_dir/mcp_config.json"
+        $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$mcp_dir"
+
+        stitch_key=$(${pkgs.coreutils}/bin/tr -d '\r\n' < "$key_file")
+        entry=$(${pkgs.jq}/bin/jq -n \
+          --arg key "$stitch_key" \
+          '{
+            serverUrl: "https://stitch.googleapis.com/mcp",
+            headers: {
+              "X-Goog-Api-Key": $key
+            }
+          }')
+
+        if [[ -s "$mcp_config" ]] && ${pkgs.jq}/bin/jq -e 'type == "object"' "$mcp_config" >/dev/null 2>&1; then
+          ${pkgs.jq}/bin/jq \
+            --argjson entry "$entry" \
+            '.mcpServers = ((.mcpServers // {}) + { stitch: $entry })' \
+            "$mcp_config" > "$mcp_config.tmp"
+        else
+          ${pkgs.jq}/bin/jq -n \
+            --argjson entry "$entry" \
+            '{ mcpServers: { stitch: $entry } }' \
+            > "$mcp_config.tmp"
+        fi
+
+        $DRY_RUN_CMD ${pkgs.coreutils}/bin/chmod 600 "$mcp_config.tmp"
+        $DRY_RUN_CMD ${pkgs.coreutils}/bin/mv -f "$mcp_config.tmp" "$mcp_config"
+      fi
+    ''
+  );
+
   # opencode and pi talk to the work OpenAI-compatible gateway; its URL is in
   # sops (work-openai-base-url). Pi keeps its other preferences mutable.
+  # The local llama.cpp Qwen server (LaunchAgent local.qwen-flash, 127.0.0.1:8088)
+  # is declared here too so GUI clients that run `pi` from the default agent
+  # directory (e.g. Orca's model picker) can see it, not just shells that set
+  # PI_CODING_AGENT_DIR to the qwen-flash profile.
   sops.templates."pi-models.json" = lib.mkIf enableHomeSops {
     path = "${config.home.homeDirectory}/.pi/agent/models.json";
     content = builtins.toJSON {
-      providers.openai = {
-        baseUrl = config.sops.placeholder."work-openai-base-url";
-        apiKey = "$OPENAI_API_KEY";
-        headers."x-openai-actor-authorization" = "local-image-extension";
+      providers = {
+        openai = {
+          baseUrl = config.sops.placeholder."work-openai-base-url";
+          apiKey = "$OPENAI_API_KEY";
+          headers."x-openai-actor-authorization" = "local-image-extension";
+        };
+        local-qwen = {
+          baseUrl = "http://127.0.0.1:8088/v1";
+          api = "openai-completions";
+          apiKey = "local";
+          models = [
+            {
+              id = "qwen4-35b-a3b-uncensored";
+              name = "Qwen4 35B-A3B Uncensored (Local)";
+              reasoning = true;
+              contextWindow = 1048576;
+              maxTokens = 65536;
+              thinkingLevelMap = {
+                minimal = "low";
+                low = "low";
+                medium = "high";
+                high = "high";
+                xhigh = "xhigh";
+                max = null;
+              };
+              samplingParams = {
+                temperature = 1.0;
+                top_p = 0.95;
+                top_k = 20;
+                min_p = 0.0;
+              };
+              samplingParamsByThinkingLevel.off = {
+                temperature = 0.7;
+                top_p = 0.8;
+                presence_penalty = 1.5;
+              };
+              input = [
+                "text"
+                "image"
+              ];
+            }
+          ];
+        };
       };
     };
   };
@@ -133,6 +223,10 @@ in
     file = {
       ".ssh/id_ed25519.pub" = {
         text = shares.users."freeman.xiong".public-key;
+        executable = false;
+      };
+      ".ssh/id_mldsa44_ed25519.pub" = {
+        text = shares.users."freeman.xiong".pq-public-key;
         executable = false;
       };
     };
@@ -278,6 +372,25 @@ in
       WantedBy = [ "default.target" ];
     };
   };
+
+  # gh keeps its token in the login keyring, which autologin never unlocks, so
+  # every call hangs on a password prompt. Read the sops token instead. Only gh
+  # gets GH_TOKEN: exported globally, other tools would pick it up too.
+  programs.gh.package = lib.mkIf enableHomeSops (
+    pkgs.symlinkJoin {
+      inherit (pkgs.gh) pname version meta;
+      paths = [ pkgs.gh ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/gh --run '
+          token_file="${config.sops.secrets."api-keys/Github_Access_Token".path}"
+          if [ -z "''${GH_TOKEN:-}" ] && [ -r "$token_file" ]; then
+            export GH_TOKEN="$(< "$token_file")"
+          fi
+        '
+      '';
+    }
+  );
 
   # Load API keys from sops into shell environment
   programs.cc-switch = {

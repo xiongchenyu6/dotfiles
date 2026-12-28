@@ -59,6 +59,17 @@
   ];
 
   nixpkgs.overlays = [
+    # WeChat's upstream deb is still at 4.1.13.29, but the Wayback Machine
+    # capture nixpkgs falls back to now redirects to an older upload. Fetch
+    # the same 4.1.13.29 artifact straight from upstream instead.
+    (_: prev: {
+      wechat = prev.wechat.overrideAttrs (_: {
+        src = prev.fetchurl {
+          url = "https://dldir1v6.qq.com/weixin/Universal/Linux/WeChatLinux_x86_64.deb";
+          hash = "sha256-1bIcbiEYaliywv1BcSpO+Q+UUnNZMaa4UA6FxbCROws=";
+        };
+      });
+    })
     # aw-core imports playhouse.sqlite_ext, which peewee 4 no longer ships;
     # nixpkgs moved peewee to 4.x but keeps peewee_3, so build aw-core on it.
     (_: prev: {
@@ -202,6 +213,22 @@
     KExecWatchdogSec = "1min"; # Time for kexec reboot
   };
 
+  # Local rebuilds compile CUDA (llama-cpp, whisper-cpp) and Rust packages in
+  # parallel; the defaults (max-jobs = nproc, cores = all) on 27G RAM with only
+  # zram swap thrash the desktop into a hard freeze. Cap the parallelism and
+  # keep nix-daemon in a memory-limited, low-priority cgroup so a runaway build
+  # gets throttled/OOM-killed instead of taking the session down.
+  nix.settings = {
+    max-jobs = 4;
+    cores = 4;
+  };
+  systemd.services.nix-daemon.serviceConfig = {
+    MemoryHigh = "16G";
+    MemoryMax = "20G";
+    CPUWeight = 20;
+    IOWeight = 20;
+  };
+
   # Enable watchdog daemon
   services.watchdogd = {
     enable = true;
@@ -211,12 +238,10 @@
         interval = 10; # Ping interval in seconds
         safe-exit = true; # Disable watchdog on clean exit when nowayout is not active
       };
-      loadavg = {
-        enabled = true;
-        interval = 60;
-        warning = 8.0; # Warning at load average 8
-        critical = 12.0; # Critical at load average 12 (will trigger reboot)
-      };
+      # Load average is not a hang signal: any 16-thread build exceeds 12 and
+      # this used to reboot the box mid-rebuild. Real hangs are covered by the
+      # hardware watchdog above.
+      loadavg.enabled = false;
       meminfo = {
         enabled = true;
         interval = 60;
@@ -489,20 +514,33 @@
             };
           };
 
-          programs = {
-            # Codex remote control lives in the ChatGPT desktop app (llm-agents
-            # `chatgpt`, bundles Codex). Launch it with the session so the phone
-            # can reach this machine without anyone opening the app first.
-            niri.settings.spawn-at-startup = [
-              {
-                command = [
-                  # From home.packages (cli-development.nix patches it), not
-                  # the raw llm-agents build.
-                  "chatgpt"
-                ];
-              }
-            ];
+          # Codex remote control lives in the ChatGPT desktop app (llm-agents
+          # `chatgpt`, bundles Codex). Run it as a session service so the phone
+          # can reach this machine without anyone opening the app first, and so
+          # it comes back if it crashes or gets quit. niri imports
+          # WAYLAND_DISPLAY/NIXOS_OZONE_WL into the user manager, which the
+          # wrapper needs to pick the Wayland backend.
+          systemd.user.services.chatgpt = {
+            Unit = {
+              Description = "ChatGPT desktop (Codex remote control)";
+              After = [ "graphical-session.target" ];
+              PartOf = [ "graphical-session.target" ];
+            };
 
+            Service = {
+              # The home.packages wrapper (cli-development.nix patches it), not
+              # the raw llm-agents build.
+              ExecStart = "/etc/profiles/per-user/%u/bin/chatgpt";
+              Restart = "always";
+              RestartSec = 5;
+            };
+
+            Install = {
+              WantedBy = [ "graphical-session.target" ];
+            };
+          };
+
+          programs = {
             # eno1 lives on the office segment (see networkmanager.ensureProfiles
             # office-eno1, autoconnected at boot). officeoff swaps it to an
             # unsaved DHCP profile until the next reboot; officeon puts it back.

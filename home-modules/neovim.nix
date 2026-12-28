@@ -1611,24 +1611,6 @@ in
 
         # ========== LANGUAGE SUPPORT ==========
         {
-          plugin = pkgs.vimPlugins.rustaceanvim;
-          type = "lua";
-          config = ''
-            vim.g.rustaceanvim = {
-              server = {
-                default_settings = {
-                  ["rust-analyzer"] = {
-                    checkOnSave = {
-                      command = "clippy",
-                    },
-                  },
-                },
-              },
-            }
-          '';
-        }
-
-        {
           plugin = pkgs.vimPlugins.haskell-tools-nvim;
           type = "lua";
           config = ''
@@ -1715,6 +1697,27 @@ in
 
         pkgs.vimPlugins.nvim-nio # Required dependency for nvim-dap-ui
       ]
+      # rustaceanvim's integration tests fail in the aarch64-linux sandbox and
+      # Hydra has no cached build, so skip it there (only servers are aarch64).
+      ++ lib.optionals (!(pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isAarch64)) [
+        {
+          plugin = pkgs.vimPlugins.rustaceanvim;
+          type = "lua";
+          config = ''
+            vim.g.rustaceanvim = {
+              server = {
+                default_settings = {
+                  ["rust-analyzer"] = {
+                    checkOnSave = {
+                      command = "clippy",
+                    },
+                  },
+                },
+              },
+            }
+          '';
+        }
+      ]
       # Copilot pulls a ~200 MB closure (bundled language server + tree-sitter
       # wasm) and needs Node.js, so it's desktop/dev-only — omitted on
       # lightweight servers to keep the neovim closure slim.
@@ -1765,18 +1768,11 @@ in
           fd
           fzf
           tree-sitter
-          gnupg # Required for gpg.nvim plugin
+          gnupg_25_experimental # Required for gpg.nvim plugin + PQ encryption
         ]
         ++ lib.optionals (!cfg.lightweight) [
           # Language servers (desktop only)
-          # nixos-unstable 7fd4004 ships a wrong pnpm hash for 6.0.2; the
-          # value below is nixpkgs ac7b1aae's fix. Drop once the input moves
-          # past that commit.
-          (typescript-language-server.overrideAttrs (old: {
-            pnpmDeps = old.pnpmDeps.overrideAttrs {
-              outputHash = "sha256-xR/EF60lVBsITKgH7wCM2wHM46PFQevD51KfCENSUH4=";
-            };
-          }))
+          typescript-language-server
           vscode-langservers-extracted
           pyright
           gopls

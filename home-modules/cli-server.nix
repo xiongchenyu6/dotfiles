@@ -3,12 +3,30 @@
   config,
   pkgs,
   lib,
+  inputs,
   ...
 }:
+let
+  messaging = pkgs.callPackage ../packages/messaging-cli.nix { };
+in
 {
   home.packages = [
+    inputs.xiongchenyu6.packages.${pkgs.stdenv.hostPlatform.system}.google-colab-cli
     pkgs.mosh
-  ];
+    pkgs.slackdump
+    messaging.wacli
+    messaging.tg
+  ]
+  ++
+    lib.optionals
+      (builtins.elem pkgs.stdenv.hostPlatform.system [
+        "aarch64-darwin"
+        "x86_64-linux"
+        "aarch64-linux"
+      ])
+      [
+        (pkgs.callPackage ../packages/agent-wechat.nix { })
+      ];
 
   editorconfig = {
     enable = true;

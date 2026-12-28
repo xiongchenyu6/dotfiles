@@ -53,7 +53,7 @@
         "x-scheme-handler/https" = "google-chrome.desktop";
         "x-scheme-handler/about" = "google-chrome.desktop";
         "x-scheme-handler/unknown" = "google-chrome.desktop";
-        "x-scheme-handler/claude" = "claude-desktop.desktop";
+        "x-scheme-handler/claude" = "com.anthropic.Claude.desktop";
         # SSO login bounces back from the browser as bitwarden://sso-callback
         "x-scheme-handler/bitwarden" = "bitwarden.desktop";
       };
@@ -69,20 +69,6 @@
         WORKSPACE = "${config.home.homeDirectory}/Workspace";
       };
     };
-  };
-
-  xdg.desktopEntries.claude-desktop = {
-    name = "Claude Desktop";
-    comment = "Claude AI Desktop Application";
-    exec = "claude-desktop %U";
-    icon = "claude-desktop";
-    terminal = false;
-    type = "Application";
-    categories = [
-      "Network"
-      "Chat"
-    ];
-    mimeType = [ "x-scheme-handler/claude" ];
   };
 
   programs = {

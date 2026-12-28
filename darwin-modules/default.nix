@@ -44,6 +44,7 @@ in
     '';
   };
   users.users."freeman.xiong".openssh.authorizedKeys.keys = [
+    shares.users."freeman.xiong".pq-public-key
     shares.users."freeman.xiong".public-key
     shares.users."freeman.xiong".yubikey
   ];

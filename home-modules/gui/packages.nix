@@ -8,16 +8,18 @@
   # Home Manager needs a bit of information about you and the
   # paths it should manage.
   home = {
+    # cf (Cloudflare CLI) sends usage telemetry, including search query text, unless told not to.
+    sessionVariables.CF_SEND_TELEMETRY = "false";
     packages =
       with pkgs;
       [
         #appimage-run
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.mcporter
         inputs.xiongchenyu6.packages.${pkgs.stdenv.hostPlatform.system}.cc-switch
-        # llm-agents pins electron_42, which nixpkgs now refuses as EOL.
-        (inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.aperant.override {
-          electron_42 = electron;
-        })
+        # DSH Tauri：DeepSeek Harness 桌面客户端。应用内"自动更新"请关掉，统一走 nur-packages 升级。
+        inputs.xiongchenyu6.packages.${pkgs.stdenv.hostPlatform.system}.deepseek-harness-desktop
+        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.aperant
+        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.jules
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.agentsview
         kitty.kitten # 独立的 kitten 二进制（icat/ssh/clipboard 等小工具），不装 kitty 本体
         bitwarden-cli
@@ -25,7 +27,8 @@
         claude-monitor
         minicom
         doctl
-        wrangler
+        cf # Cloudflare CLI, successor to wrangler
+        nodejs_24 # real Node for cf (needs >= 22.18); the DeepSeek Harness ~/.local/bin/node shim defers to it
         gdrive
         gtrash
         #freerdp
@@ -60,8 +63,14 @@
         nixd
         #v4l-utils
         dotnetCorePackages.sdk_8_0
-        foundry
-        surfpool
+        # nixpkgs' cargo hook now makes aws-lc-sys and zstd-sys link system
+        # libraries, which these two packages do not list yet.
+        (foundry.overrideAttrs (old: {
+          buildInputs = old.buildInputs ++ [ aws-lc ];
+        }))
+        (surfpool.overrideAttrs (old: {
+          buildInputs = old.buildInputs ++ [ zstd ];
+        }))
         #record_screen
         apg
         #cava # audio visualizer
@@ -124,7 +133,7 @@
             pip
           ]
         ))
-        python312Packages.huggingface-hub.out
+        python3Packages.huggingface-hub.out
         uv
         github-mcp-server
         qrencode
@@ -165,7 +174,19 @@
         kube-score
         kubelogin-oidc
       ]
+      ++
+        lib.optionals
+          (
+            pkgs.stdenv.hostPlatform.isLinux
+            && inputs ? nix-craftapps
+            && inputs.nix-craftapps.packages ? ${pkgs.stdenv.hostPlatform.system}
+          )
+          [
+            inputs.nix-craftapps.packages.${pkgs.stdenv.hostPlatform.system}.craft-anything
+          ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+        # macOS gets Orca from the stablyai/orca/orca cask (mac-pro.nix).
+        inputs.xiongchenyu6.packages.${pkgs.stdenv.hostPlatform.system}.orca-ide
         # GUI apps: on macOS these come from Homebrew casks (darwin-modules/client-gui.nix)
         opencode-desktop
         bitwarden-desktop

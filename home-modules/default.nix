@@ -37,12 +37,18 @@ in
 
   sops = lib.mkIf (!isRoot) {
     defaultSopsFile = ../secrets/common.yaml;
-    gnupg.home = "~/.gnupg";
+    # sops-install-secrets rejects gnupgHome alongside ageKeyFile. Use the
+    # personal post-quantum (ML-KEM-768 + X25519) age identity for activation.
+    age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
   };
 
   home = {
     packages = with pkgs; [
       home-manager
     ];
+    # macOS sops looks under ~/Library/Application Support by default.
+    sessionVariables.SOPS_AGE_KEY_FILE = lib.mkIf (
+      !isRoot
+    ) "${config.xdg.configHome}/sops/age/keys.txt";
   };
 }

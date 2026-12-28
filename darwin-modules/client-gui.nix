@@ -38,7 +38,7 @@
     casks = [
       "google-chrome"
       "iterm2"
-      "squirrel" # Rime input method; schema data in stow-managed/rime
+      "squirrel-app" # Rime input method; schema data in stow-managed/rime
       "bitwarden"
       "keepassxc"
       "discord"
@@ -48,6 +48,11 @@
       "rustdesk"
       "chatgpt"
       "claude"
+      # Google AI Ultra: Gemini desktop, Drive storage, Antigravity
+      "google-gemini"
+      "google-drive"
+      "antigravity"
+      "antigravity-ide"
     ];
     global = {
       autoUpdate = true;
@@ -56,7 +61,9 @@
     onActivation = {
       autoUpdate = true;
       cleanup = "zap";
-      upgrade = true;
+      # Keep false so `brew bundle` passes `--no-upgrade` and doesn't fail on
+      # `mas` upgrades when the Mac App Store is switched to another region.
+      upgrade = false;
     };
   };
 

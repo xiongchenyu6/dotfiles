@@ -7,7 +7,12 @@
   ...
 }:
 let
-  codexPackage = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex;
+  codexPackage =
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex.overrideAttrs
+      (old: {
+        # openssl-sys needs openssl.pc; the upstream package omits OpenSSL.
+        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.openssl ];
+      });
 in
 {
   imports = [
@@ -58,8 +63,8 @@ in
         "ck"
         "openspec"
         "jscpd"
-        "workmux"
         "pi"
+        "dsh"
       ]
       # ChatGPT desktop is a brew cask on macOS; the llm-agents build there
       # fetches an upstream zip that has already been pulled.
@@ -110,9 +115,7 @@ in
       enable = true;
       package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
     };
-    antigravity-cli = {
-      enable = true;
-    };
+    antigravity-cli.enable = true;
     codex = {
       enable = true;
       package = codexPackage;

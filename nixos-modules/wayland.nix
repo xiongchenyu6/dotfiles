@@ -59,6 +59,10 @@ in
           # breaking Slack/Chromium uploads. Pin these to gtk.
           "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
           "org.freedesktop.impl.portal.AppChooser" = [ "gtk" ];
+          # xdg-desktop-portal-gnome advertises RemoteDesktop in gnome.portal
+          # but does not export it without Mutter, causing backend call errors
+          # and failed session closes when apps probe the RemoteDesktop portal.
+          "org.freedesktop.impl.portal.RemoteDesktop" = [ "none" ];
           "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
           "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
           "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
@@ -87,7 +91,7 @@ in
         "x-scheme-handler/https" = "google-chrome.desktop";
         "x-scheme-handler/about" = "google-chrome.desktop";
         "x-scheme-handler/unknown" = "google-chrome.desktop";
-        "x-scheme-handler/claude" = "claude-desktop.desktop";
+        "x-scheme-handler/claude" = "com.anthropic.Claude.desktop";
         # SSO login bounces back from the browser as bitwarden://sso-callback
         "x-scheme-handler/bitwarden" = "bitwarden.desktop";
       };

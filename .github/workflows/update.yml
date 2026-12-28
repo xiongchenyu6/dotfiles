@@ -33,11 +33,11 @@ jobs:
     outputs:
       changed: ${{ steps.update.outputs.changed }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
         with:
           # 2.24 (v30) cannot update nested follows overrides; 2.35.2 (v31's
           # default) crashes on a CanonPath::push assertion evaluating a
@@ -60,7 +60,7 @@ jobs:
             git --no-pager diff --stat flake.lock
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.update.outputs.changed == 'true'
         with:
           name: flake-lock
@@ -79,11 +79,11 @@ jobs:
     if: needs.update.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: flake-lock
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
         with:
           # 2.24 (v30) cannot update nested follows overrides; 2.35.2 (v31's
           # default) crashes on a CanonPath::push assertion evaluating a
@@ -137,7 +137,7 @@ jobs:
     if: needs.update.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: actions/download-artifact@v8
