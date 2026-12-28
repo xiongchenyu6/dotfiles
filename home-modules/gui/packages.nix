@@ -185,6 +185,8 @@
             inputs.nix-craftapps.packages.${pkgs.stdenv.hostPlatform.system}.craft-anything
           ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+        # macOS gets Orca from the stablyai/orca/orca cask (mac-pro.nix).
+        inputs.xiongchenyu6.packages.${pkgs.stdenv.hostPlatform.system}.orca-ide
         # GUI apps: on macOS these come from Homebrew casks (darwin-modules/client-gui.nix)
         opencode-desktop
         bitwarden-desktop

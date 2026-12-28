@@ -202,7 +202,10 @@ in
                 top_p = 0.8;
                 presence_penalty = 1.5;
               };
-              input = [ "text" "image" ];
+              input = [
+                "text"
+                "image"
+              ];
             }
           ];
         };
@@ -369,6 +372,25 @@ in
       WantedBy = [ "default.target" ];
     };
   };
+
+  # gh keeps its token in the login keyring, which autologin never unlocks, so
+  # every call hangs on a password prompt. Read the sops token instead. Only gh
+  # gets GH_TOKEN: exported globally, other tools would pick it up too.
+  programs.gh.package = lib.mkIf enableHomeSops (
+    pkgs.symlinkJoin {
+      inherit (pkgs.gh) pname version meta;
+      paths = [ pkgs.gh ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/gh --run '
+          token_file="${config.sops.secrets."api-keys/Github_Access_Token".path}"
+          if [ -z "''${GH_TOKEN:-}" ] && [ -r "$token_file" ]; then
+            export GH_TOKEN="$(< "$token_file")"
+          fi
+        '
+      '';
+    }
+  );
 
   # Load API keys from sops into shell environment
   programs.cc-switch = {
