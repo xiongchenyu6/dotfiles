@@ -3,8 +3,7 @@
 Deploys [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI), an AI API
 gateway in one container without a database. It can take the place of
 `../sub2api` for one person. On its own it has no user accounts, no limits per
-key and no
-usage statistics.
+key and no usage statistics.
 
 ```bash
 cp inventory.example.ini inventory.ini   # set your host
