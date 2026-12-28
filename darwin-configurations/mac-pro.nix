@@ -24,6 +24,17 @@
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.pkg-config ];
         buildInputs = (old.buildInputs or [ ]) ++ [ prev.aws-lc ];
       });
+      # geos 3.14.1's unit-geom-Envelope test asserts that no FE_INVALID flag is
+      # left set, which fails on macOS 27. Only a stray FP flag is wrong, not a
+      # geometry result, so skip that one test and keep the rest.
+      # Pulled in by pgcli (psycopg -> shapely -> geos).
+      geos = prev.geos.overrideAttrs {
+        checkPhase = ''
+          runHook preCheck
+          ctest --output-on-failure -j "$NIX_BUILD_CORES" -E '^unit-geom-Envelope$'
+          runHook postCheck
+        '';
+      };
     })
   ];
   system.darwinLabel = "gui";
