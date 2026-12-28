@@ -1,0 +1,39 @@
+name: cliproxyapi
+
+services:
+  cliproxyapi:
+    image: {{ cliproxyapi_image }}
+    container_name: cliproxyapi
+    restart: unless-stopped
+    user: "{{ ansible_facts.user_uid }}:{{ ansible_facts.user_gid }}"
+    command: ["./CLIProxyAPI", "-config", "/data/config.yaml"]
+    environment:
+      - HOME=/data
+      - TZ={{ cliproxyapi_tz }}
+    ports:
+      - "127.0.0.1:{{ cliproxyapi_port }}:8317"
+    volumes:
+      - ./data:/data
+    mem_limit: {{ cliproxyapi_mem_limit }}
+    memswap_limit: {{ cliproxyapi_mem_limit }}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8317"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks: [gateway]
+
+networks:
+  gateway:
+    ipam:
+      config:
+        - subnet: {{ cliproxyapi_subnet }}
+          gateway: {{ cliproxyapi_gateway }}

@@ -1,0 +1,68 @@
+---
+- name: Deploy CLIProxyAPI
+  hosts: cliproxyapi_servers
+  become: false
+  vars_files:
+    - vars/main.yml
+
+  tasks:
+    - name: Create directories
+      ansible.builtin.file:
+        path: "{{ cliproxyapi_deploy_dir }}/{{ item }}"
+        state: directory
+        mode: "0700"
+      loop: ["", data, data/auths]
+
+    - name: Create the management key once
+      ansible.builtin.shell: |
+        set -eu
+        umask 077
+        [ -s management-key ] || openssl rand -hex 32 > management-key
+        cat management-key
+      args:
+        chdir: "{{ cliproxyapi_deploy_dir }}"
+      register: cliproxyapi_management_key_file
+      changed_when: false
+      no_log: true
+
+    # Written once: client and upstream keys are added on the host afterwards.
+    - name: Create config.yaml if it does not exist
+      ansible.builtin.template:
+        src: config.yaml.j2
+        dest: "{{ cliproxyapi_deploy_dir }}/data/config.yaml"
+        mode: "0600"
+        force: false
+      vars:
+        cliproxyapi_management_key: "{{ cliproxyapi_management_key_file.stdout }}"
+      no_log: true
+
+    - name: Write docker-compose.yml
+      ansible.builtin.template:
+        src: docker-compose.yml.j2
+        dest: "{{ cliproxyapi_deploy_dir }}/docker-compose.yml"
+        mode: "0600"
+
+    - name: Render the nginx site for review
+      ansible.builtin.template:
+        src: nginx-site.conf.j2
+        dest: "{{ cliproxyapi_deploy_dir }}/nginx-site.conf"
+        mode: "0644"
+
+    - name: Install the helper for adding a Gemini API key
+      ansible.builtin.copy:
+        src: add-gemini-key.sh
+        dest: "{{ cliproxyapi_deploy_dir }}/add-gemini-key.sh"
+        mode: "0700"
+
+    - name: Start the container
+      ansible.builtin.command: docker compose up -d
+      args:
+        chdir: "{{ cliproxyapi_deploy_dir }}"
+      register: cliproxyapi_up
+      changed_when: "'Started' in cliproxyapi_up.stderr or 'Created' in cliproxyapi_up.stderr"
+
+    - name: Wait for the port
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: "{{ cliproxyapi_port }}"
+        timeout: 60

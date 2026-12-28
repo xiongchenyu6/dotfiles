@@ -1,0 +1,18 @@
+---
+# Pin tag and digest: upstream releases almost daily.
+cliproxyapi_image: "eceasy/cli-proxy-api:v8.1.40@sha256:700a7be55fe090f152c3fb3ddd94f5ce14474797534c9c611fdbc93e6993f915"
+
+# Relative to the SSH user's home, so the deployment needs no root.
+cliproxyapi_deploy_dir: '{{ ansible_facts["env"]["HOME"] }}/cliproxyapi'
+cliproxyapi_port: 8317
+cliproxyapi_mem_limit: 512m
+cliproxyapi_tz: Asia/Shanghai
+
+# Fixed network: its gateway is the only peer trusted for X-Forwarded-For.
+cliproxyapi_subnet: 172.31.250.0/28
+cliproxyapi_gateway: 172.31.250.1
+
+# Only used to render the nginx site for review; the playbook does not install it.
+cliproxyapi_domain: gateway.example.com
+cliproxyapi_ssl_cert: /etc/nginx/ssl/gateway.crt
+cliproxyapi_ssl_key: /etc/nginx/ssl/gateway.key
