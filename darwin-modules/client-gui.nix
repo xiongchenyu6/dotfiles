@@ -46,6 +46,8 @@
       "lark"
       "zotero"
       "rustdesk"
+      "clash-verge-rev"
+      "moonlight" # Sunshine client: stream from the game host
       "chatgpt"
       "claude"
       # Google AI Ultra: Gemini desktop, Drive storage, Antigravity
