@@ -6,14 +6,6 @@
   inputs,
   ...
 }:
-let
-  codexPackage =
-    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex.overrideAttrs
-      (old: {
-        # openssl-sys needs openssl.pc; the upstream package omits OpenSSL.
-        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.openssl ];
-      });
-in
 {
   imports = [
     ./cli-server.nix
@@ -51,11 +43,6 @@ in
               buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.tpm2-tss ];
             });
           };
-        }
-        # The flake's own ck bypasses our overlays, including the microsoft-gsl
-        # fix (mac-pro.nix) that onnxruntime needs to build on macOS.
-        // lib.optionalAttrs (pkgs.stdenv.hostPlatform.isDarwin && upstream ? ck) {
-          ck = upstream.ck.override { inherit (pkgs) onnxruntime; };
         };
     in
     map (name: agents.${name}) (
@@ -123,7 +110,7 @@ in
     antigravity-cli.enable = true;
     codex = {
       enable = true;
-      package = codexPackage;
+      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex;
     };
     opencode = {
       enable = true;

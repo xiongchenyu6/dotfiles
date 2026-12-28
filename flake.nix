@@ -117,8 +117,9 @@
     };
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
+      # Keep its own nixpkgs: following ours changes every hash and misses
+      # cache.numtide.com, so codex, ck, etc. get compiled locally.
       inputs = {
-        nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
         flake-parts.follows = "flake-parts";
       };

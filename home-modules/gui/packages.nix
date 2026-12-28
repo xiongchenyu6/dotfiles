@@ -63,11 +63,9 @@
         nixd
         #v4l-utils
         dotnetCorePackages.sdk_8_0
-        # nixpkgs' cargo hook now makes aws-lc-sys and zstd-sys link system
-        # libraries, which these two packages do not list yet.
-        (foundry.overrideAttrs (old: {
-          buildInputs = old.buildInputs ++ [ aws-lc ];
-        }))
+        foundry
+        # nixpkgs' cargo hook now makes zstd-sys link the system library,
+        # which surfpool does not list yet.
         (surfpool.overrideAttrs (old: {
           buildInputs = old.buildInputs ++ [ zstd ];
         }))

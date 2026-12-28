@@ -18,12 +18,6 @@
   nixpkgs.hostPlatform = "aarch64-darwin";
   nixpkgs.overlays = [
     (_: prev: {
-      # Zed uses cargo-bundle on macOS. Nixpkgs' Cargo hook requires a
-      # system AWS-LC, but cargo-bundle does not declare it.
-      cargo-bundle = prev.cargo-bundle.overrideAttrs (old: {
-        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.pkg-config ];
-        buildInputs = (old.buildInputs or [ ]) ++ [ prev.aws-lc ];
-      });
       # geos 3.14.1's unit-geom-Envelope test asserts that no FE_INVALID flag is
       # left set, which fails on macOS 27. Only a stray FP flag is wrong, not a
       # geometry result, so skip that one test and keep the rest.
