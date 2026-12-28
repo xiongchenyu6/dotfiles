@@ -23,6 +23,11 @@ let
     ]
     ++ [
       llm-agents.overlays.shared-nixpkgs
+      # The wheel is named cmakelang, so nixpkgs' Python metadata check finds
+      # nothing for cmake-format. Fixed on nixpkgs master.
+      (_: prev: {
+        cmake-format = prev.cmake-format.overridePythonAttrs { dontCheckPythonMetadata = true; };
+      })
       # 白霜拼音方案数据 (fcitx5-rime on Linux, Squirrel's ~/Library/Rime on
       # macOS); personal patches live in stow-managed/rime as *.custom.yaml.
       (_: prev: {

@@ -79,18 +79,14 @@
         })
       ];
     })
-    # nixpkgs passes aw-qt's "--suffix PATH : …" as one string; the binary
-    # wrapper Python apps now get rejects it. Pass the words separately.
-    (_: prev: {
-      aw-qt = prev.aw-qt.overridePythonAttrs (_: {
-        makeWrapperArgs = [
-          "--suffix"
-          "PATH"
-          ":"
-          (prev.lib.makeBinPath [ prev.xdg-utils ])
-        ];
-      });
-    })
+    # These carry their own version numbers, not ActivityWatch's, so nixpkgs'
+    # Python metadata check rejects them. Same fix as nixpkgs master.
+    (
+      _: prev:
+      prev.lib.genAttrs [ "aw-qt" "aw-watcher-afk" "aw-watcher-window" ] (
+        name: prev.${name}.overridePythonAttrs { dontCheckPythonMetadata = true; }
+      )
+    )
     (_: prev: {
       nvidia-vaapi-driver = prev.nvidia-vaapi-driver.overrideAttrs (_: {
         version = "0.0.17-chrome-stream-format-switch";

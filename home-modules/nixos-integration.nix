@@ -19,7 +19,15 @@
       glib
       gcc-arm-embedded
       vault
-      kmon
+      # kmon 1.7.1 generates its man page and completions inside the release
+      # directory; the pinned nixpkgs still looks one level up. Fixed on master.
+      (kmon.overrideAttrs {
+        postInstall = ''
+          installManPage $releaseDir/man/kmon.8
+          installShellCompletion $releaseDir/completions/kmon.{bash,fish} \
+            --zsh $releaseDir/completions/_kmon
+        '';
+      })
       #gitbutler
       # anydesk  # upstream 404: 8.0.2 tarball removed from AnyDesk CDN; re-enable after a version bump
       v4l-utils
