@@ -91,10 +91,6 @@ in
       path = "${osConfig.users.users."freeman.xiong".home}/.ssh/id_ed25519";
       mode = "600";
     };
-    "ssh/freeman.xiong/id_mldsa44_ed25519" = {
-      path = "${osConfig.users.users."freeman.xiong".home}/.ssh/id_mldsa44_ed25519";
-      mode = "600";
-    };
     # Define API key secrets (they'll be used by the template)
     "api-keys/OPENROUTER_API_KEY" = { };
     "api-keys/Github_Access_Token" = { };
