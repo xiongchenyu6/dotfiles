@@ -1,4 +1,4 @@
-# macOS GUI services — fonts, Homebrew, PostgreSQL
+# macOS GUI services — fonts, Homebrew, PostgreSQL tools
 { config, pkgs, ... }:
 {
   networking.applicationFirewall = {
@@ -69,11 +69,10 @@
     };
   };
 
-  services = {
-    postgresql = {
-      enable = true;
-      package = pkgs.postgresql;
-      enableTCPIP = true;
-    };
+  # Command-line tools only (psql, initdb, postgres); no server runs here.
+  # The link is what services.postgresql added; initdb reads its templates there.
+  environment = {
+    systemPackages = [ pkgs.postgresql ];
+    pathsToLink = [ "/share/postgresql" ];
   };
 }
