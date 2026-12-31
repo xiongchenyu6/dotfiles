@@ -1,0 +1,37 @@
+config-version: 8
+
+server:
+  host: ""
+  port: 8317
+  max-request-body-bytes: 104857600
+  # The Docker gateway, i.e. nginx on the host. Without this, every caller
+  # would share one address.
+  trusted-proxies: ["{{ cliproxyapi_gateway }}"]
+
+management:
+  allow-remote: false
+  secret-key: "{{ cliproxyapi_management_key }}"
+  # The panel is downloaded unpinned from GitHub and served without a login.
+  disable-control-panel: true
+
+access:
+  api-keys: []
+
+# Send requests as they are; do not pose as the vendor's own client.
+upstream:
+  claude:
+    disable-claude-cloak-mode: true
+  codex:
+    disable-codex-cloaking: true
+
+oauth:
+  auth-dir: "/data/auths"
+  providers:
+    antigravity:
+      antigravity-credits: false
+
+observability:
+  logs:
+    debug: false
+    logging-to-file: false
+    request-log: false
